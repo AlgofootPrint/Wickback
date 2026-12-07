@@ -1,0 +1,48 @@
+{
+  "name": "wickback-risk-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5180",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5181",
+    "test": "node --test tests-js/pricing.test.mjs",
+    "keeper": "node scripts/keeper.mjs",
+    "configure:pacifica-attestor": "node scripts/configure-pacifica-attestor.mjs",
+    "test:e2e": "node tests-e2e/flow.mjs",
+    "test:a11y": "node tests-e2e/a11y.mjs",
+    "build:extension": "vite build --base ./ --outDir extension-build --emptyOutDir && node scripts/pack-extension.mjs"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@fontsource/instrument-serif": "5.2.8",
+    "@solana/spl-token": "0.4.13",
+    "@solana/wallet-adapter-base": "0.9.28",
+    "@solana/wallet-adapter-react": "0.15.40",
+    "@solana/wallet-adapter-react-ui": "0.9.39",
+    "@solana/wallet-adapter-solflare": "0.6.32",
+    "@solana/web3.js": "1.99.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@radix-ui/react-tabs": "1.2.2",
+    "buffer": "6.0.3",
+    "class-variance-authority": "0.7.1",
+    "decimal.js": "10.6.0",
+    "clsx": "2.1.1",
+    "lucide-react": "1.88.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "tailwind-merge": "3.7.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "6.3.1",
+    "playwright": "1.58.2",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.1"
+  }
+}

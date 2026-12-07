@@ -1,0 +1,27 @@
+# Runs the Wickback keeper in near-continuous shifts. A start is attempted every hour; the
+# concurrency group keeps exactly one keeper running and one queued, so a skipped start costs minutes. The trigger is
+# permissionless, so this is a convenience: anyone can run the same script.
+name: keeper
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev
+      - run: node scripts/keeper.mjs --minutes 352
+        env:
+          KEEPER_KEYPAIR: ${{ secrets.KEEPER_KEYPAIR }}
+          ADMIN_KEYPAIR: ${{ secrets.ADMIN_KEYPAIR }}
+          RPC_URL: ${{ secrets.RPC_URL }}

@@ -1,0 +1,25 @@
+[package]
+name = "tripwire-tests"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[patch.crates-io]
+# LiteSVM's upstream secp256r1 precompile pulls vendored OpenSSL, which cannot
+# build in this Windows environment without a full native Perl toolchain.
+# Wickback's program does not invoke this precompile; the test-only fork keeps
+# ed25519/secp256k1 behavior and omits only secp256r1.
+agave-precompiles = { path = "vendor/agave-precompiles" }
+solana-precompiles = { path = "vendor/solana-precompiles" }
+solana-sdk = { path = "vendor/solana-sdk" }
+
+[dependencies]
+
+[dev-dependencies]
+tripwire = { path = "../programs/tripwire", features = ["no-entrypoint"] }
+anchor-lang = "=0.32.1"
+anchor-spl = "=0.32.1"
+litesvm = "=0.7.0"
+solana-sdk = "2.3"

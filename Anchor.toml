@@ -1,0 +1,19 @@
+[toolchain]
+anchor_version = "0.32.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+tripwire = "6bVG5XpoabGQvdaA8KRmQEPkgfTu5WqrYGjCiXrz4DPR"
+
+[programs.localnet]
+tripwire = "6bVG5XpoabGQvdaA8KRmQEPkgfTu5WqrYGjCiXrz4DPR"
+
+[provider]
+cluster = "devnet"
+wallet = "/keys/deployer.json"
+
+[scripts]
+test = "true"

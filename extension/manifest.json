@@ -1,0 +1,38 @@
+﻿{
+    "manifest_version":  3,
+    "name":  "Wickback: perp risk rehearsal",
+    "short_name":  "Wickback",
+    "version":  "0.1.0",
+    "description":  "Rehearse a Solana perp exit against live venue depth, then optionally cover a modeled liquidation trigger.",
+    "icons":  {
+                  "16":  "app-icon.png",
+                  "48":  "app-icon.png",
+                  "128":  "app-icon.png"
+              },
+    "action":  {
+                   "default_title":  "Open Wickback rehearsal",
+                   "default_icon":  "app-icon.png"
+               },
+    "side_panel":  {
+                       "default_path":  "index.html"
+                   },
+    "background":  {
+                       "service_worker":  "background.js"
+                   },
+    "permissions":  [
+                        "sidePanel"
+                    ],
+    "host_permissions":  [
+                             "https://phoenix.trade/*",
+                             "https://www.phoenix.trade/*",
+                             "https://app.pacifica.fi/*",
+                             "https://pacifica.fi/*",
+                             "https://perp-api.phoenix.trade/*",
+                             "https://api.pacifica.fi/*",
+                             "https://solana-rpc.publicnode.com/*",
+                             "https://api.mainnet-beta.solana.com/*"
+                         ],
+    "content_security_policy":  {
+                                    "extension_pages":  "script-src \u0027self\u0027; object-src \u0027self\u0027; connect-src \u0027self\u0027 https://api.pacifica.fi wss://ws.pacifica.fi https://perp-api.phoenix.trade wss://perp-api.phoenix.trade https://solana-rpc.publicnode.com https://api.mainnet-beta.solana.com"
+                                }
+}
