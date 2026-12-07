@@ -6,6 +6,7 @@
 
 | | |
 |---|---|
+| **Live app** | **[wickback.vercel.app](https://wickback.vercel.app)** (no wallet needed: use *Try demo wallet*) |
 | **Program (devnet)** | [`6bVG5XpoabGQvdaA8KRmQEPkgfTu5WqrYGjCiXrz4DPR`](https://explorer.solana.com/address/6bVG5XpoabGQvdaA8KRmQEPkgfTu5WqrYGjCiXrz4DPR?cluster=devnet) |
 | **Network** | Solana devnet, test USDC from the in-app faucet. Unaudited hackathon software. |
 | **Built for** | Solana *Perps and Prediction Markets* hackathon, December 2026 |
