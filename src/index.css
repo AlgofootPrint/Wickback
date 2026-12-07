@@ -244,3 +244,6 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* Keep figures like "(+1.0% from purchase)" from breaking inside a sentence. */
 p .font-mono { white-space: nowrap; }
+
+/* Phones: a compact wallet button so the Wickback wordmark fits beside it. */
+@media (max-width: 639px) { header .wallet-adapter-button-trigger { height: 36px !important; padding: 0 12px !important; font-size: 13px !important; } }

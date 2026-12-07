@@ -323,9 +323,10 @@ export default function App() {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-40 w-full border-b border-line bg-canvas/90 backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
-          <a href="/rehearse" onClick={(e) => { e.preventDefault(); navigate("rehearse"); }} className="flex shrink-0 items-center gap-2.5" aria-label="Wickback risk desk home">
-            <Mark size={30} />
-            <span className="display hidden text-[23px] leading-none sm:inline">Wick<em>back</em></span>
+          <a href="/rehearse" onClick={(e) => { e.preventDefault(); navigate("rehearse"); }} className="flex shrink-0 items-center gap-1.5 sm:gap-2.5" aria-label="Wickback risk desk home">
+            <Mark size={24} className="sm:hidden" />
+            <Mark size={30} className="hidden sm:block" />
+            <span className="display text-[19px] leading-none sm:text-[23px]">Wick<em>back</em></span>
           </a>
           <nav aria-label="Main" className="ml-3 hidden min-w-0 flex-1 items-center gap-1 lg:flex">
             <NavLinks page={page} navigate={navigate} />
@@ -333,20 +334,27 @@ export default function App() {
           <span className="flex-1 lg:hidden" />
           <span className="hidden rounded-md border border-amber/30 bg-amber/10 px-1.5 py-0.5 text-[11px] font-medium text-amber sm:inline">devnet</span>
           {page !== "rehearse" && (
-            <button className="btn-ghost h-9 w-9 shrink-0 px-0" onClick={toggleTheme} aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} title={theme === "light" ? "Dark mode" : "Light mode"}>
+            <button className="btn-ghost h-9 w-9 shrink-0 px-0 hidden sm:inline-flex" onClick={toggleTheme} aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} title={theme === "light" ? "Dark mode" : "Light mode"}>
               {theme === "light" ? <Moon size={16} aria-hidden /> : <Sun size={16} aria-hidden />}
             </button>
           )}
           {!headerWallet.publicKey && (
-            <button className="btn-ghost h-9 shrink-0 px-3 text-[13px]" onClick={tryDemo} title="No wallet? Use a demo wallet with free test SOL and USDC" data-testid="header-demo-wallet">
-              <Zap size={14} aria-hidden /> <span className="hidden sm:inline">Try demo wallet</span><span className="sm:hidden">Demo</span>
+            <button className="btn-ghost h-9 w-9 shrink-0 px-0 text-[13px] sm:w-auto sm:px-3" onClick={tryDemo} aria-label="Try demo wallet" title="No wallet? Use a demo wallet with free test SOL and USDC" data-testid="header-demo-wallet">
+              <Zap size={14} aria-hidden /> <span className="hidden sm:inline">Try demo wallet</span>
             </button>
           )}
           <WalletMultiButton />
         </div>
-        <nav aria-label="Main (mobile)" className="flex gap-1 overflow-x-auto border-t border-line px-4 py-2 sm:px-6 lg:hidden">
-          <NavLinks page={page} navigate={navigate} />
-        </nav>
+        <div className="flex items-center border-t border-line lg:hidden">
+          <nav aria-label="Main (mobile)" className="flex min-w-0 flex-1 gap-1 overflow-x-auto px-4 py-2 sm:px-6">
+            <NavLinks page={page} navigate={navigate} />
+          </nav>
+          {page !== "rehearse" && (
+            <button className="btn-ghost mr-3 h-9 w-9 shrink-0 px-0 sm:hidden" onClick={toggleTheme} aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}>
+              {theme === "light" ? <Moon size={16} aria-hidden /> : <Sun size={16} aria-hidden />}
+            </button>
+          )}
+        </div>
       </header>
       <div className={page === "rehearse" ? "" : "hidden"}>
         <RehearsalApp embedded onContinueToCover={continueToCover} />

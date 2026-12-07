@@ -1,0 +1,12 @@
+target
+tests-rs
+build
+extension-build
+programs
+node_modules
+dist
+JUDGING-REPORT.txt
+.env*
+*keypair*.json
+keys
+docs/screenshots

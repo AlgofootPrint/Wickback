@@ -11,3 +11,5 @@ test-ledger/
 tests-rs/target/
 extension-build/
 JUDGING-REPORT.txt
+
+.vercel
