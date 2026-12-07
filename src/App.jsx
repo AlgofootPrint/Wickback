@@ -325,7 +325,7 @@ export default function App() {
         <div className="mx-auto flex min-h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <a href="/rehearse" onClick={(e) => { e.preventDefault(); navigate("rehearse"); }} className="flex shrink-0 items-center gap-2.5" aria-label="Wickback risk desk home">
             <Mark size={30} />
-            <span className="display hidden text-[23px] leading-none min-[360px]:inline">Wick<em>back</em></span>
+            <span className="display hidden text-[23px] leading-none sm:inline">Wick<em>back</em></span>
           </a>
           <nav aria-label="Main" className="ml-3 hidden min-w-0 flex-1 items-center gap-1 lg:flex">
             <NavLinks page={page} navigate={navigate} />

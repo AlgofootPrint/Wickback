@@ -89,7 +89,7 @@ Insurance sold off a lagging oracle invites one attack: buy cover after the mark
 - Pricing is a model with an operator-set volatility, not a market-discovered price. This version sells cover from a vault; it is not a peer-to-peer order book.
 - Wickback pays on the oracle touch whether or not your venue liquidated you. It is parametric price-touch cover, not verified liquidation insurance or a stop order.
 - Jupiter's rehearsal includes a live pool-capacity stress estimate. Imported positions can also request a current Jupiter close quote; the quote is unsigned, can change before execution, and is distinct from the stress estimate.
-- A separate Pacifica-confirmed cover mode is implemented in the current source: it uses a dedicated signer to attest to Pacifica account-history liquidation events. The program upgrade and signer configuration are required before that mode is available. Its price level is informational; premium uses an operator-set daily rate, and payout requires a matching Pacifica liquidation event. This mode trusts both Pacifica's API history and Wickback's attestor.
+- A separate Pacifica-confirmed cover mode uses a dedicated signer to attest to Pacifica account-history liquidation events. The program upgrade is deployed on devnet and the attestor is configured, but new purchases are paused in the app until each purchase is bound to a verified open position with the payout capped at its margin. Its price level is informational; premium uses an operator-set daily rate, and payout requires a matching Pacifica liquidation event. This mode trusts both Pacifica's API history and Wickback's attestor.
 - Devnet with test USDC. Unaudited.
 
 ## Tests
