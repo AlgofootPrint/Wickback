@@ -30,7 +30,20 @@ export async function fetchPacificaPositions(address, symbols) {
 }
 
 // 15-minute candles for chart context and realised volatility.
-export async function fetchCandles(symbol, hours = 24, interval = "15m") {
+const candleCache = new Map();
+export function fetchCandles(symbol, hours = 24, interval = "15m") {
+  const key = `${symbol}:${hours}:${interval}`;
+  const hit = candleCache.get(key);
+  if (hit && Date.now() - hit.at < 60_000) return hit.promise;
+  const promise = loadCandles(symbol, hours, interval).catch((e) => {
+    candleCache.delete(key);
+    throw e;
+  });
+  candleCache.set(key, { at: Date.now(), promise });
+  return promise;
+}
+
+async function loadCandles(symbol, hours, interval) {
   const end = Date.now();
   const rows = await get(`kline?symbol=${encodeURIComponent(symbol)}&interval=${interval}&start_time=${end - hours * 3_600_000}&end_time=${end}`);
   return rows.map((c) => ({ t: Number(c.t), open: Number(c.o), close: Number(c.c), high: Number(c.h), low: Number(c.l) })).filter((c) => c.close > 0 && c.open > 0);

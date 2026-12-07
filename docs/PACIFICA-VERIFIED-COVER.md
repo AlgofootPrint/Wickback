@@ -8,7 +8,7 @@ The program now has a separate `PacificaCover` account and buy, settle, and expi
 
 `POST /api/pacifica-settle` reloads the cover and market from Solana, fetches the account-scoped Pacifica history again, checks the requested event, and submits the settlement transaction with the configured attestor key. The portfolio UI lets the owner check history and request settlement. The buy form only enables this mode for an imported Pacifica position matching the connected wallet and when the onchain attestor config exists.
 
-The implementation requires `PACIFICA_ATTESTOR_KEYPAIR` on the server and an initialized onchain attestor config. It is not configured or deployed here. The server signs and submits the transaction itself; anyone can request a check or settlement, but only the dedicated attestor can authorize the payout.
+The implementation requires `PACIFICA_ATTESTOR_KEYPAIR` on the server and an initialized onchain attestor config. It is now deployed on devnet (program 6bVG5Xpo…) with attestor `6bndEAsPaPnz7yckmE9FZ8co2efGpnPgxzH7hn9k53By` registered at 100 bps/day. The server signs and submits the transaction itself; anyone can request a check or settlement, but only the dedicated attestor can authorize the payout.
 
 The premium is computed onchain from an operator-set `premium_rate_bps_per_day`, prorated by cover duration. The imported liquidation price is stored as a display reference only and cannot discount the premium. This rate is not market-discovered or actuarially calibrated; operators must manage the resulting underwriting risk.
 
@@ -24,6 +24,6 @@ Pacifica documents account-scoped history records with a history ID, symbol, tra
 
 ## Current limits
 
-The onchain program does not cryptographically prove Pacifica's response: its dedicated signer is trusted to report the API evidence correctly. Therefore this mode is API-attested, not trustless or venue-native proof. It is not live until the program is upgraded and the attestor service is configured. The price-touch mode continues to settle directly from verified Pyth data.
+The onchain program does not cryptographically prove Pacifica's response: its dedicated signer is trusted to report the API evidence correctly. Therefore this mode is API-attested, not trustless or venue-native proof. The program upgrade is deployed on devnet and the attestor is configured (100 bps/day), but new Pacifica-confirmed purchases are paused in the app until each purchase is bound to a verified open position with the payout capped at that position's margin. Without that binding, a buyer could deliberately liquidate a tiny position to collect a large fixed payout. The price-touch mode continues to settle directly from verified Pyth data.
 
 The first version should exclude ADL and ordinary voluntary closes. Pacifica's docs distinguish market and backstop liquidation from `settlement` / ADL; those are not counted as liquidation claims here.

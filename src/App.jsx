@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { Code2, Moon, Sun } from "lucide-react";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { DemoWalletName } from "./demoWallet.js";
+import { Code2, Moon, Sun, Zap } from "lucide-react";
 import { useTheme } from "./useTheme.js";
 import { fetchCandles } from "./pacifica.js";
 import { useTripwire } from "./useTripwire.js";
@@ -53,7 +55,8 @@ function scrollToInsure(smooth = true) {
     requestAnimationFrame(() => {
       // Wide screens: the chart and form sit side by side. Narrow: go to the form itself.
       const id = window.innerWidth < 1024 ? "insure-form" : "insure";
-      document.getElementById(id)?.scrollIntoView({ behavior: smooth ? "smooth" : "instant", block: "start" });
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById(id)?.scrollIntoView({ behavior: smooth && !reduce ? "smooth" : "instant", block: "start" });
     }),
   );
 }
@@ -72,7 +75,7 @@ function WickbackApp({ routeOverride, embedded = false, rehearsalHandoff }) {
   const route = routeOverride ?? localRoute;
   const toast = useToast();
   const alerts = useAlerts(state, toast);
-  const { theme, toggle: toggleTheme } = useTheme();
+  const { theme, toggle: toggleTheme } = useTheme(true, !embedded);
   // 24h reference price per market, for the change shown in the price strip.
   const [dayOpen, setDayOpen] = useState({});
   useEffect(() => {
@@ -235,7 +238,7 @@ function WickbackApp({ routeOverride, embedded = false, rehearsalHandoff }) {
           <a className="hover:text-fg" href={explorer("address", PROGRAM_ID.toBase58())} target="_blank" rel="noreferrer">
             Program {PROGRAM_ID.toBase58().slice(0, 4)}…
           </a>
-          <a className="inline-flex items-center gap-1 hover:text-fg" href="https://github.com/AlgofootPrint/Tripwire" target="_blank" rel="noreferrer">
+          <a className="inline-flex items-center gap-1 hover:text-fg" href="https://github.com/AlgofootPrint/wickback" target="_blank" rel="noreferrer">
             <Code2 size={13} aria-hidden /> Source
           </a>
         </span>
@@ -243,6 +246,34 @@ function WickbackApp({ routeOverride, embedded = false, rehearsalHandoff }) {
       </div>
     </div>
   );
+}
+
+const NAV = [
+  ["rehearse", "1 · Plan exit"],
+  ["insure", "2 · Cover risk"],
+  ["portfolio", "Portfolio"],
+  ["underwrite", "Underwrite"],
+  ["market", "Market"],
+];
+
+function NavLinks({ page, navigate }) {
+  return NAV.map(([destination, label]) => {
+    const active = destination === "portfolio" && page.startsWith("cover/") ? true : page === destination;
+    return (
+      <a
+        key={destination}
+        href={destination === "rehearse" ? "/rehearse" : `/#/${destination}`}
+        onClick={(e) => {
+          e.preventDefault();
+          navigate(destination);
+        }}
+        className={`nav-link shrink-0 ${active ? "bg-raised text-fg" : ""}`}
+        aria-current={active ? "page" : undefined}
+      >
+        {label}
+      </a>
+    );
+  });
 }
 
 export default function App() {
@@ -264,8 +295,18 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
-    const label = page === "rehearse" ? "Exit rehearsal" : page.startsWith("cover/") ? "Cover details" : ({ insure: "Insurance cover", portfolio: "Portfolio", underwrite: "Underwrite", market: "Live market" }[page] ?? "Perp risk desk");
+    const label = page === "rehearse" ? "Exit rehearsal" : page.startsWith("cover/") ? "Cover details" : ({ insure: "Price-touch cover", portfolio: "Portfolio", underwrite: "Underwrite", market: "Live market" }[page] ?? "Perp risk desk");
     document.title = `Wickback · ${label}`;
+  }, [page]);
+  const { theme, toggle: toggleTheme } = useTheme(page !== "rehearse");
+  const headerWallet = useWallet();
+  const tryDemo = () => {
+    headerWallet.select(DemoWalletName);
+    if (page === "rehearse") navigate("insure");
+  };
+  // Keep the current page's link visible in the scrollable mobile nav.
+  useEffect(() => {
+    document.querySelector('nav[aria-label="Main (mobile)"] [aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [page]);
   const navigate = (destination) => {
     const url = destination === "rehearse" ? "/rehearse" : `/#/${destination}`;
@@ -275,6 +316,7 @@ export default function App() {
   const continueToCover = (terms) => {
     setHandoff({ ...terms, nonce: Date.now() });
     navigate("insure");
+    scrollToInsure(true);
   };
   if (window.location.protocol === "chrome-extension:") return <RehearsalApp />;
   return (
@@ -283,23 +325,28 @@ export default function App() {
         <div className="mx-auto flex min-h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <a href="/rehearse" onClick={(e) => { e.preventDefault(); navigate("rehearse"); }} className="flex shrink-0 items-center gap-2.5" aria-label="Wickback risk desk home">
             <Mark size={30} />
-            <span className="display text-[23px] leading-none">Wick<em>back</em></span>
+            <span className="display hidden text-[23px] leading-none min-[360px]:inline">Wick<em>back</em></span>
           </a>
-          <nav aria-label="Product workflow" className="ml-3 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-            {[
-              ["rehearse", "1 · Plan exit"],
-              ["insure", "2 · Cover risk"],
-              ["portfolio", "Portfolio"],
-              ["underwrite", "Underwrite"],
-              ["market", "Market"],
-            ].map(([destination, label]) => {
-              const active = destination === "portfolio" && page.startsWith("cover/") ? true : page === destination;
-              return <a key={destination} href={destination === "rehearse" ? "/rehearse" : `/#/${destination}`} onClick={(e) => { e.preventDefault(); navigate(destination); }} className={`nav-link shrink-0 ${active ? "bg-raised text-fg" : ""}`} aria-current={active ? "page" : undefined}>{label}</a>;
-            })}
+          <nav aria-label="Main" className="ml-3 hidden min-w-0 flex-1 items-center gap-1 lg:flex">
+            <NavLinks page={page} navigate={navigate} />
           </nav>
+          <span className="flex-1 lg:hidden" />
           <span className="hidden rounded-md border border-amber/30 bg-amber/10 px-1.5 py-0.5 text-[11px] font-medium text-amber sm:inline">devnet</span>
+          {page !== "rehearse" && (
+            <button className="btn-ghost h-9 w-9 shrink-0 px-0" onClick={toggleTheme} aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} title={theme === "light" ? "Dark mode" : "Light mode"}>
+              {theme === "light" ? <Moon size={16} aria-hidden /> : <Sun size={16} aria-hidden />}
+            </button>
+          )}
+          {!headerWallet.publicKey && (
+            <button className="btn-ghost h-9 shrink-0 px-3 text-[13px]" onClick={tryDemo} title="No wallet? Use a demo wallet with free test SOL and USDC" data-testid="header-demo-wallet">
+              <Zap size={14} aria-hidden /> <span className="hidden sm:inline">Try demo wallet</span><span className="sm:hidden">Demo</span>
+            </button>
+          )}
           <WalletMultiButton />
         </div>
+        <nav aria-label="Main (mobile)" className="flex gap-1 overflow-x-auto border-t border-line px-4 py-2 sm:px-6 lg:hidden">
+          <NavLinks page={page} navigate={navigate} />
+        </nav>
       </header>
       <div className={page === "rehearse" ? "" : "hidden"}>
         <RehearsalApp embedded onContinueToCover={continueToCover} />
@@ -437,7 +484,7 @@ function StepArt({ n }) {
 }
 
 const FAQ = [
-  ["Does Wickback verify a liquidation?", "No. Wickback is parametric price-touch cover: it pays when Pyth reports your chosen trigger during the cover window. It does not check your venue's liquidation event. If you want to target a venue liquidation, import or enter its liquidation price, then consider moving the trigger closer to the current price so the oracle can report it before the venue acts. That earlier trigger can cost more."],
+  ["Does Wickback verify a liquidation?", "Not in the live mode. Price-touch cover pays when Pyth reports your chosen trigger during the cover window; it does not check your venue's liquidation event. A Pacifica-confirmed mode that pays only on a verified Pacifica liquidation is built and coming soon. If you want to target a venue liquidation, import or enter its liquidation price, then consider moving the trigger closer to the current price so the oracle can report it before the venue acts. That earlier trigger can cost more."],
   ["Can an exchange liquidate me without a payout?", "Yes. Venues and Pyth can use different prices, and a brief wick between Pyth updates may not be recorded. If Pyth never reports your trigger during the cover window, this contract does not pay, even if your venue liquidates you."],
   ["Why is my premium so cheap, or so expensive?", "The premium is the chance of the price reaching your trigger before the cover ends, plus a small margin. Far triggers and short covers are cheap because they rarely pay; close triggers, long covers and wild markets cost more. The minimum premium is 0.25% of the payout: if you see it, the cover is a long shot."],
   ["When does my cover start?", "At the next Pyth price update after you buy, usually within a minute. If that update already shows the price past your trigger, the cover is cancelled and your premium refunded, so nobody can buy cover on a move that has already happened."],

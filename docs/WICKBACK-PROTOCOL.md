@@ -2,7 +2,7 @@
 
 **Parametric price-touch cover for perp traders.** You choose a price trigger, fixed USDC payout, and duration. If Pyth reports that trigger after arming and before expiry, the program pays the owner. This is not venue-verified liquidation insurance: the program does not inspect whether a perp venue liquidated the position. Pyth can also miss a brief wick between updates.
 
-- **Live app:** coming shortly (devnet, test USDC). Run locally with `npm run dev` meanwhile.
+- **Source:** https://github.com/AlgofootPrint/wickback (devnet, test USDC). Run locally with `npm run dev`.
 - **Program (devnet):** [`6bVG5XpoabGQvdaA8KRmQEPkgfTu5WqrYGjCiXrz4DPR`](https://explorer.solana.com/address/6bVG5XpoabGQvdaA8KRmQEPkgfTu5WqrYGjCiXrz4DPR?cluster=devnet)
 - Built for the Solana *Perps and Prediction Markets* hackathon, December 2026. Everything in this repository was built during the hackathon.
 

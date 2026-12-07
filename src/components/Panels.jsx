@@ -140,13 +140,24 @@ export function MyCovers({ state }) {
     const k = coverState(c, m ? prices[m.symbol] : null, now).key;
     return k === "touched" || k === "armable";
   });
+  const touchedCount = urgent.filter((c) => {
+    const m = marketOf(protocol, c);
+    return coverState(c, m ? prices[m.symbol] : null, now).key === "touched";
+  }).length;
   return (
     <div className="grid gap-3">
-      {urgent.length > 0 && (
+      {touchedCount > 0 ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/50 bg-danger-soft px-4 py-3 text-[13px]">
           <span>
-            <strong className="text-fg">Action available on {urgent.length} cover{urgent.length > 1 ? "s" : ""}.</strong>{" "}
-            <span className="text-muted">The keeper normally does this within seconds; if it hasn't, use the button on the card. A touch must be claimed while Pyth still shows it.</span>
+            <strong className="text-fg">{touchedCount} cover{touchedCount > 1 ? "s have" : " has"} been touched.</strong>{" "}
+            <span className="text-muted">The keeper pays out within seconds; if it hasn't, claim it from the card while Pyth still shows the touch.</span>
+          </span>
+        </div>
+      ) : urgent.length > 0 && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-raised px-4 py-3 text-[13px]">
+          <span>
+            <strong className="text-fg">{urgent.length} cover{urgent.length > 1 ? "s are" : " is"} waiting to start.</strong>{" "}
+            <span className="text-muted">This normally happens automatically within a minute. You can also start it now from its card.</span>
           </span>
         </div>
       )}

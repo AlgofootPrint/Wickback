@@ -73,7 +73,7 @@
 .wallet-adapter-modal-title { font-size: 20px !important; }
 .wallet-adapter-dropdown-list { background: var(--color-raised) !important; font-family: var(--font-sans) !important; border: 1px solid var(--color-line-strong); }
 .wallet-adapter-modal-overlay { background: var(--overlay) !important; backdrop-filter: blur(6px); }
-.wallet-adapter-modal-title { font-family: var(--font-display) !important; font-weight: 400 !important; font-size: 30px !important; letter-spacing: -0.01em; }
+.wallet-adapter-modal-title { font-family: var(--font-display) !important; font-weight: 600 !important; font-size: 30px !important; letter-spacing: -0.01em; }
 .wallet-adapter-modal-button-close { background: var(--color-raised) !important; border: 1px solid var(--color-line-strong) !important; }
 .wallet-adapter-modal-button-close:hover svg { fill: var(--color-fg) !important; }
 .wallet-adapter-modal-list .wallet-adapter-button { background: transparent !important; border: 1px solid var(--color-line) !important; margin: 4px 0 !important; height: 48px !important; border-radius: 12px !important; font-size: 15px !important; }
@@ -147,7 +147,7 @@
 }
 .card-hero { box-shadow: 0 1px 0 0 rgb(var(--tint) / 0.05) inset, 0 40px 80px -40px rgb(194 242 95 / 0.12), 0 24px 48px -24px rgb(0 0 0 / 0.7); }
 
-.toast-stack { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: grid; gap: 8px; width: min(380px, calc(100vw - 32px)); }
+.toast-stack { position: fixed; right: 16px; top: 120px; z-index: 60; display: grid; gap: 8px; width: min(380px, calc(100vw - 32px)); }
 .toast { display: flex; gap: 10px; align-items: flex-start; padding: 12px 12px 12px 14px; border-radius: 14px; border: 1px solid var(--color-line-strong); background: color-mix(in srgb, var(--color-panel) 94%, transparent); backdrop-filter: blur(10px); box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.8); animation: rise 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .toast-success { border-color: rgb(194 242 95 / 0.35); }
 .toast-error { border-color: rgb(255 122 107 / 0.45); }
@@ -241,3 +241,6 @@ details > summary::-webkit-details-marker { display: none; }
 .wallet-adapter-button, .wallet-adapter-modal-title, .wallet-adapter-dropdown-list-item, .wallet-adapter-modal-list .wallet-adapter-button { color: var(--color-fg) !important; }
 .wallet-adapter-modal-button-close svg { fill: var(--color-muted) !important; }
 .wallet-adapter-dropdown-list-item:not([disabled]):hover { background: var(--color-raised) !important; }
+
+/* Keep figures like "(+1.0% from purchase)" from breaking inside a sentence. */
+p .font-mono { white-space: nowrap; }

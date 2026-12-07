@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { DemoWalletName } from "../demoWallet.js";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, CandlestickChart, Check, Download, LineChart, Loader2, Maximize2, ShieldCheck, X as XIcon, Zap } from "lucide-react";
@@ -55,6 +55,9 @@ export function CoverBuilder({ state, onBought, rehearsalHandoff }) {
     } catch {}
   };
   const [ticks, setTicks] = useState([]);
+  const [historyUnavailable, setHistoryUnavailable] = useState(false);
+  const [historyNonce, setHistoryNonce] = useState(0);
+  const retryHistory = useRef(null);
   const [busy, setBusy] = useState(null);
   const [notice, setNotice] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -103,7 +106,10 @@ export function CoverBuilder({ state, onBought, rehearsalHandoff }) {
   const spot = live?.usd;
   const direction = side === "long" ? 0 : 1;
   const pacificaRateBpsPerDay = protocol?.pacificaPremiumRateBpsPerDay ?? 0;
-  const pacificaCoverConfigured = Boolean(protocol?.pacificaAttestorEnabled && pacificaRateBpsPerDay > 0);
+  // Pacifica-confirmed buying is paused until purchases are bound to a verified open position
+  // (attestor co-signed snapshot, payout capped at that position's margin). Existing covers still settle.
+  const PACIFICA_BUYING_ENABLED = false;
+  const pacificaCoverConfigured = PACIFICA_BUYING_ENABLED && Boolean(protocol?.pacificaAttestorEnabled && pacificaRateBpsPerDay > 0);
   const config = protocol?.config ?? DEFAULT_CONFIG;
   const volBps = market?.volBps ?? 8000;
   const liqReference = imported?.symbol === symbol && imported?.side === side && imported.liquidation > 0
@@ -122,14 +128,22 @@ export function CoverBuilder({ state, onBought, rehearsalHandoff }) {
     setCandles([]);
     setTicks([]);
     const load = () =>
-      fetchCandles(symbol, range === "1h" ? 1 : 24, range === "1h" ? "1m" : "15m").then((c) => !cancelled && setCandles(c), () => {});
+      fetchCandles(symbol, range === "1h" ? 1 : 24, range === "1h" ? "1m" : "15m").then(
+        (c) => {
+          if (cancelled) return;
+          setCandles(c);
+          setHistoryUnavailable(false);
+        },
+        () => !cancelled && setHistoryUnavailable(true),
+      );
+    retryHistory.current = load;
     load();
     const timer = setInterval(load, 60_000);
     return () => {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [symbol, range]);
+  }, [symbol, range, historyNonce]);
   useEffect(() => {
     let cancelled = false;
     fetchCandles(symbol, 24, "15m").then((c) => !cancelled && setDayCandles(c), () => {});
@@ -192,6 +206,12 @@ export function CoverBuilder({ state, onBought, rehearsalHandoff }) {
   useEffect(() => {
     if (protocol && !pacificaCoverConfigured && settlementMode === "pacifica") setSettlementMode("price-touch");
   }, [protocol, pacificaCoverConfigured, settlementMode]);
+  // Keep any prefilled payout (rehearsal hand-off, import, renew) within what can be bought.
+  useEffect(() => {
+    if (!(payoutNum > 0) || !protocol?.deployed) return;
+    const cap = Math.floor(Math.min(maxPayout, capacity ?? maxPayout) / USDC);
+    if (cap >= 1 && payoutNum > cap) setPayout(String(cap));
+  }, [payoutNum, maxPayout, capacity, protocol?.deployed]);
   const payoutBase = Math.round(payoutNum * USDC);
   const overCapacity = capacity !== null && payoutBase > capacity;
   const stale = live && Date.now() / 1000 - live.publishTime > 170;
@@ -315,7 +335,9 @@ export function CoverBuilder({ state, onBought, rehearsalHandoff }) {
         <div className="mt-3">
           <ChartToolbar range={range} setRange={setRange} mode={chartMode} setMode={pickMode} onExpand={() => setExpanded(true)} />
           <PriceChart
-            candles={chartMode === "candles" ? candles : series}
+            candles={chartMode === "candles" && candles.length ? candles : series}
+            historyUnavailable={historyUnavailable}
+            onRetryHistory={() => setHistoryNonce((n) => n + 1)}
             mode={chartMode}
             live={spot}
             barrier={triggerNum}
@@ -395,8 +417,8 @@ export function CoverBuilder({ state, onBought, rehearsalHandoff }) {
               <span className="mt-1 block text-[11px] leading-relaxed text-faint">Onchain oracle settlement</span>
             </button>
             <button type="button" disabled={!pacificaCoverConfigured} className={`rounded-lg border p-2.5 text-left disabled:cursor-not-allowed disabled:opacity-50 ${settlementMode === "pacifica" ? "border-signal/50 bg-signal/5" : "border-line"}`} aria-pressed={settlementMode === "pacifica"} onClick={() => setSettlementMode("pacifica")}>
-              <span className="block text-[13px] font-medium">Pacifica-confirmed liquidation</span>
-              <span className="mt-1 block text-[11px] leading-relaxed text-faint">{pacificaCoverConfigured ? "Requires matching imported account and active attestor" : "Unavailable: attestor and premium rate are not configured on devnet"}</span>
+              <span className="flex items-center gap-1.5 text-[13px] font-medium">Pacifica-confirmed liquidation{!pacificaCoverConfigured && <span className="rounded bg-raised px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">Soon</span>}</span>
+              <span className="mt-1 block text-[11px] leading-relaxed text-faint">{pacificaCoverConfigured ? "Requires matching imported account and active attestor" : "Coming soon: pays on a Pacifica-verified liquidation of your position"}</span>
             </button>
           </div>
           {settlementMode === "pacifica" && <p className="mt-2 text-[11px] leading-relaxed text-muted">This mode pays only after Wickback&rsquo;s dedicated signer verifies a Pacifica liquidation record for your wallet, market, side, and cover window. It covers matching liquidations on this account, market, and side; a new position opened during the term may qualify. Premium uses an operator-set daily rate; the price reference does not reduce it. Pacifica&rsquo;s history API and Wickback&rsquo;s signer are trusted for settlement.</p>}
@@ -532,7 +554,7 @@ export function CoverBuilder({ state, onBought, rehearsalHandoff }) {
           </button>
         )}
         <button
-          className="btn-primary"
+          className={wallet.publicKey ? "btn-primary" : "btn-ghost h-11 w-full text-[14px]"}
           onClick={() => setReview(true)}
           disabled={busy !== null || !quote || !!quote.error}
           data-testid="buy"
@@ -590,7 +612,9 @@ export function CoverBuilder({ state, onBought, rehearsalHandoff }) {
         </div>
         <div className="mt-3">
           <PriceChart
-            candles={chartMode === "candles" ? candles : series}
+            candles={chartMode === "candles" && candles.length ? candles : series}
+            historyUnavailable={historyUnavailable}
+            onRetryHistory={() => setHistoryNonce((n) => n + 1)}
             mode={chartMode}
             live={spot}
             barrier={triggerNum}

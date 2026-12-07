@@ -6,7 +6,7 @@ import { price as fmtPrice } from "../format.js";
  * (pointer or keyboard) when onBarrierChange is given; hovering shows a
  * crosshair with price and time.
  */
-export function PriceChart({ candles, live, barrier, direction, symbol, rangeLabel = "24h ago", covers = [], onBarrierChange, mode = "line", height }) {
+export function PriceChart({ candles, live, barrier, direction, symbol, rangeLabel = "24h ago", covers = [], onBarrierChange, mode = "line", height, historyUnavailable = false, onRetryHistory }) {
   const points = useMemo(() => {
     const pts = candles.map((c) => ({ t: c.t, v: c.close }));
     if (live) pts.push({ t: Date.now(), v: live });
@@ -44,7 +44,20 @@ export function PriceChart({ candles, live, barrier, direction, symbol, rangeLab
   if (points.length < 2) {
     return (
       <div ref={box} className="w-full">
-        <div className="skeleton h-[240px] rounded-xl" aria-label={`Loading ${symbol} price history`} role="status" />
+        {historyUnavailable ? (
+          <div className="grid h-[240px] place-items-center rounded-xl border border-dashed border-line p-6 text-center text-[13px] text-muted" role="status">
+            <span>
+              Price history is unavailable right now (the candle API is rate-limited). The live Pyth price keeps updating, and the line fills in as new prices arrive.
+              {onRetryHistory && (
+                <button type="button" className="btn-ghost mx-auto mt-3 flex h-8" onClick={onRetryHistory}>
+                  Retry
+                </button>
+              )}
+            </span>
+          </div>
+        ) : (
+          <div className="skeleton h-[240px] rounded-xl" aria-label={`Loading ${symbol} price history`} role="status" />
+        )}
       </div>
     );
   }

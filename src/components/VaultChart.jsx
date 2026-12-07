@@ -31,13 +31,13 @@ export function VaultChart({ covers }) {
         <span className="eyebrow">Vault performance</span>
         <span className="flex gap-4 text-muted">
           <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-safe" aria-hidden /> Premiums {usdc(last.premiums)}</span>
-          <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-wire" aria-hidden /> Payouts {usdc(last.payouts)}</span>
+          <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-danger" aria-hidden /> Payouts {usdc(last.payouts)}</span>
         </span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mt-2 h-[120px] w-full" role="img" aria-label={`Cumulative premiums ${usdc(last.premiums)} and payouts ${usdc(last.payouts)}`}>
         <path d={path("premiums") + ` L${x(t1)},${H - 6} L${x(t0)},${H - 6} Z`} fill="rgb(194 242 95 / 0.08)" />
         <path d={path("premiums")} fill="none" stroke="#c2f25f" className="safe-stroke" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        <path d={path("payouts")} fill="none" stroke="#c2f25f" className="wire-stroke" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d={path("payouts")} fill="none" stroke="#ff7a6b" style={{ stroke: "var(--color-danger)" }} strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
     </figure>
   );

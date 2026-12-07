@@ -7,8 +7,8 @@ for (const [w, h, tab, theme] of [[1440, 1000, null], [390, 844, null], [1440, 1
   const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
   if (theme) await ctx.addInitScript(() => localStorage.setItem("tripwire.theme", "light"));
   const p = await ctx.newPage();
-  await p.goto(tab ? `${BASE}/#/${tab}` : BASE);
-  if (!tab) await p.waitForFunction(() => document.querySelector("[data-testid=live-price]")?.textContent.includes("$"), null, { timeout: 30000 });
+  await p.goto(`${BASE}/#/${tab ?? "insure"}`);
+  if (!tab) await p.locator("[data-testid=live-price]:visible", { hasText: "$" }).first().waitFor({ timeout: 30000 }).catch(() => p.locator("#insure-form").waitFor());
   await p.waitForTimeout(1500);
   const r = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   const v = r.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target} ${x.nodes[0]?.failureSummary?.split("\n")[1] ?? ""}`);

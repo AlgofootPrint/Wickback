@@ -10,6 +10,12 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      try {
+        var p = location.pathname + location.hash;
+        if (localStorage.getItem("tripwire.theme") === "light" && !/rehearse/.test(p) && location.hash) document.documentElement.dataset.theme = "light";
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

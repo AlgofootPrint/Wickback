@@ -34,7 +34,10 @@ export function CoverPage({ state, address }) {
 
   const fromList = key ? allCovers.find((c) => c.address.equals(key)) : null;
   useEffect(() => {
-    if (fromList) return setCover(fromList);
+    if (fromList) {
+      setError(null);
+      return setCover(fromList);
+    }
     if (!key) return setError("That isn't a valid cover address.");
     let cancelled = false;
     connection
@@ -45,7 +48,16 @@ export function CoverPage({ state, address }) {
         const program = getProgram(connection);
         const pacificaDisc = program.idl.accounts.find((a) => a.name === "PacificaCover").discriminator;
         const pacifica = pacificaDisc.every((byte, index) => info.data[index] === byte);
-        const c = program.coder.accounts.decode(pacifica ? "pacificaCover" : "cover", info.data);
+        // Account-name casing differs between IDL formats; accept either.
+        const names = pacifica ? ["pacificaCover", "PacificaCover"] : ["cover", "Cover"];
+        let c = null;
+        for (const name of names) {
+          try {
+            c = program.coder.accounts.decode(name, info.data);
+            break;
+          } catch {}
+        }
+        if (!c) return setError("This address is not a Wickback cover.");
         const n = (b) => (b?.toNumber ? b.toNumber() : Number(b));
         setCover({ address: key, settlementMode: pacifica ? "pacifica" : "price-touch", pacificaAccount: pacifica ? c.pacificaAccount : null, owner: c.owner, market: c.market, direction: c.direction, barrier: n(c.barrier), expo: c.expo, spotAtOpen: n(c.spotAtOpen), start: n(c.start), expiry: n(c.expiry), payout: n(c.payout), premium: n(c.premium), status: c.status, settledPrice: pacifica ? 0 : n(c.settledPrice), settledTime: n(c.settledTime), pricedAt: pacifica ? 0 : n(c.pricedAt), armedAt: pacifica ? 0 : n(c.armedAt) });
       })

@@ -28,4 +28,10 @@ function Root() {
   );
 }
 
+// The wallet library's modal close button has no accessible name; add one.
+new MutationObserver(() => {
+  const b = document.querySelector(".wallet-adapter-modal-button-close:not([aria-label])");
+  if (b) b.setAttribute("aria-label", "Close wallet list");
+}).observe(document.body, { childList: true, subtree: true });
+
 createRoot(document.getElementById("root")).render(<Root />);
